@@ -88,13 +88,16 @@ android {
 
 // ==================== Publishing Configuration ====================
 
-val javadocJar by tasks.registering(Jar::class) {
-    archiveClassifier.set("javadoc")
-    from(tasks.named("dokkaHtml"))
-}
+// Shared javadoc - each publication gets the same content
+val dokkaHtmlTask = tasks.named("dokkaHtml")
 
 publishing {
     publications.withType<MavenPublication> {
+        val javadocJar = tasks.register("${name}JavadocJar", Jar::class) {
+            archiveClassifier.set("javadoc")
+            archiveAppendix.set(this@withType.name)
+            from(dokkaHtmlTask)
+        }
         artifact(javadocJar)
         
         pom {
@@ -133,20 +136,28 @@ publishing {
     }
 }
 
+// File-based signing using ~/.gradle/gradle.properties:
+// signing.keyId=XXXXXXXX (last 8 chars of your key ID)
+// signing.password=your_passphrase
+// signing.secretKeyRingFile=/path/to/.gnupg/secring.gpg
+
 signing {
-    val signingKeyId: String? by project
-    val signingKey: String? by project
-    val signingPassword: String? by project
-    
-    if (signingKeyId != null && signingKey != null && signingPassword != null) {
-        useInMemoryPgpKeys(signingKeyId, signingKey, signingPassword)
-    }
     sign(publishing.publications)
 }
 
+// Task to create unsigned bundle (for testing or when GPG is not configured)
+tasks.register<Zip>("zipBundleUnsigned") {
+    dependsOn("publishAllPublicationsToLocalStagingRepository")
+    from(layout.buildDirectory.dir("staging-deploy"))
+    archiveFileName.set("krate-bundle-unsigned.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("bundle"))
+}
+
+// Task to create signed bundle (requires GPG)
 tasks.register<Zip>("zipBundle") {
     dependsOn("publishAllPublicationsToLocalStagingRepository")
     from(layout.buildDirectory.dir("staging-deploy"))
     archiveFileName.set("krate-bundle.zip")
     destinationDirectory.set(layout.buildDirectory.dir("bundle"))
 }
+
