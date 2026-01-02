@@ -1,0 +1,43 @@
+# Gradle
+.gradle/
+build/
+**/build/
+
+# IDE
+.idea/
+*.iml
+.fleet/
+
+# Kotlin
+.kotlin/
+kotlin-js-store/
+
+# iOS
+iosApp/iosApp.xcodeproj/project.xcworkspace/
+iosApp/iosApp.xcodeproj/xcuserdata/
+iosApp/Pods/
+**/DerivedData/
+*.xcuserstate
+
+# macOS
+.DS_Store
+*.DS_Store
+
+# Local config
+local.properties
+*.local
+
+# Signing
+*.jks
+*.keystore
+signing.properties
+
+# Node (for JS builds)
+node_modules/
+package-lock.json
+yarn.lock
+
+# Temporary
+*.log
+*.tmp
+*.bak
